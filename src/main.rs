@@ -223,6 +223,8 @@ impl App {
         let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).filter(|p| p.is_file()).collect();
         if args.iter().any(|p| is_image(p)) {
             app.tool = ImagesToPdf;
+        } else if let Some(p) = args.iter().find(|p| is_pdf(p)) {
+            app.open(p.clone());
         }
         app.add(args);
         app
@@ -252,9 +254,7 @@ impl App {
         }
         if self.tool.by_page() {
             if let Some(p) = good.into_iter().next() {
-                self.gen += 1;
-                self.opening = Some(p.clone());
-                let _ = self.asks.send(Ask::Open(self.gen, p));
+                self.open(p);
             }
             return;
         }
@@ -264,6 +264,12 @@ impl App {
                 list.push(p);
             }
         }
+    }
+
+    fn open(&mut self, p: PathBuf) {
+        self.gen += 1;
+        self.opening = Some(p.clone());
+        let _ = self.asks.send(Ask::Open(self.gen, p));
     }
 
     fn choose(&mut self) {
@@ -612,6 +618,9 @@ impl App {
                 self.drag = Some(i);
             }
         }
+        if !ui.input(|i| i.pointer.primary_down() || i.pointer.primary_released()) {
+            self.drag = None;
+        }
         if let (Some(from), Some(p)) = (self.drag, ui.input(|i| i.pointer.interact_pos())) {
             let to = slot(p).min(self.order.len() - 1);
             if to != from {
@@ -735,6 +744,7 @@ fn style(ctx: &egui::Context) {
         }
         s.spacing.button_padding = vec2(12.0, 6.0);
         s.spacing.item_spacing = vec2(8.0, 6.0);
+        s.spacing.interact_size.y = 31.0;
         s.visuals.override_text_color = Some(FG);
         s.visuals.window_fill = BG;
         s.visuals.panel_fill = BG;
