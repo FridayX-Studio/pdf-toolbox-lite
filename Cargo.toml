@@ -17,6 +17,9 @@ lopdf = "0.48"
 pdfium-render = "0.9"
 rfd = "0.18"
 
+[build-dependencies]
+winresource = { version = "0.1.31", default-features = false }
+
 [profile.release]
 strip = true
 

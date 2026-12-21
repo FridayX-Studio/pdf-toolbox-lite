@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6a4d"/>
+      <stop offset="0.55" stop-color="#e93a45"/>
+      <stop offset="1" stop-color="#b81f4e"/>
+    </linearGradient>
+    <linearGradient id="low" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9d2"/>
+      <stop offset="1" stop-color="#ffc0ba"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
+  <rect x="38" y="38" width="948" height="948" rx="214" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="12"/>
+  <!-- 上半页：折角 -->
+  <path d="M302 192 H530 L670 332 V454 L254 566 V240 Q254 192 302 192 Z" fill="#ffffff"/>
+  <path d="M530 192 L670 332 H574 Q530 332 530 288 Z" fill="#f59a94"/>
+  <rect x="326" y="372" width="200" height="40" rx="20" fill="#e93a45" fill-opacity="0.8"/>
+  <!-- 下半页：切开并向右错位 -->
+  <path d="M354 602 L770 490 V784 Q770 832 722 832 H402 Q354 832 354 784 Z" fill="url(#low)"/>
+  <rect x="426" y="646" width="272" height="40" rx="20" fill="#b81f4e" fill-opacity="0.6"/>
+  <rect x="426" y="728" width="180" height="40" rx="20" fill="#b81f4e" fill-opacity="0.6"/>
+</svg>

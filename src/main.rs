@@ -757,8 +757,13 @@ fn style(ctx: &egui::Context) {
 }
 
 fn main() {
+    // 标题栏和任务栏的图标；exe 文件本身的图标在 build.rs 里设置
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon-256.png")).expect("内置图标损坏");
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1080.0, 720.0]).with_min_inner_size([820.0, 540.0]),
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([1080.0, 720.0])
+            .with_min_inner_size([820.0, 540.0])
+            .with_icon(icon),
         ..Default::default()
     };
     let r = eframe::run_native("PDF 小工具", options, Box::new(|cc| Ok(Box::new(App::new(cc)))));
