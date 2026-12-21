@@ -1,0 +1,22 @@
+[package]
+name = "pdf-toolbox-lite"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "只含常用功能的本地 PDF 小工具"
+
+[lib]
+name = "toolbox"
+path = "src/lib.rs"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp", "tiff", "webp", "gif"] }
+lopdf = "0.48"
+pdfium-render = "0.9"
+rfd = "0.18"
+
+[profile.release]
+strip = true
+lto = "thin"
