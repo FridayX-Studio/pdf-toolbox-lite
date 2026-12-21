@@ -4,13 +4,21 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 env:
   PDFIUM: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F8218/pdfium-win-x64.tgz
   PDFIUM_SHA256: b2618ee0062c49b784d42457f8ec9a7fa600f2068f3a3da29abed81966eae6ec
 jobs:
   windows:
+    name: ${{ matrix.task }}
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [test, package]
     defaults:
       run:
         shell: bash
@@ -27,21 +35,22 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: cargo-${{ hashFiles('Cargo.toml') }}-${{ github.sha }}
-          restore-keys: cargo-${{ hashFiles('Cargo.toml') }}-
+          key: ${{ matrix.task }}-${{ hashFiles('Cargo.toml') }}-${{ github.sha }}
+          restore-keys: ${{ matrix.task }}-${{ hashFiles('Cargo.toml') }}-
       - run: rustup update stable --no-self-update && rustc --version
-      - run: cargo check --all-targets --release
-      - run: cargo test --release -- --nocapture
-      - run: cargo build --release
-      - name: Package
+      - name: Test
+        if: matrix.task == 'test'
+        run: cargo test -- --nocapture
+      - name: Build
+        if: matrix.task == 'package'
         run: |
+          cargo build --release
           mkdir -p dist/licenses
-          cp target/release/pdf-toolbox-lite.exe pdfium/bin/pdfium.dll LICENSE README.md dist/
+          cp target/release/pdf-toolbox-lite.exe pdfium/bin/pdfium.dll LICENSE README.md Cargo.lock dist/
           cp -r pdfium/LICENSE* pdfium/licenses dist/licenses/ 2>/dev/null || true
           ls -laR dist
       - uses: actions/upload-artifact@v4
+        if: matrix.task == 'package'
         with:
           name: pdf-toolbox-lite-windows-x64
-          path: |
-            dist
-            Cargo.lock
+          path: dist
