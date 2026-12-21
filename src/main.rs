@@ -584,7 +584,7 @@ impl App {
             // 用位置编号而不是页码，拖动过程中控件保持稳定
             let r = ui.interact(rect, ui.id().with(("cell", i)), sense);
             let on = self.picked.contains(&page) || self.drag == Some(i);
-            ui.painter().rect(rect, 3.0, if on { SEL } else { CARD }, Stroke::new(2.0, if on { ACC } else { CARD }), StrokeKind::Inside);
+            ui.painter().rect(rect, 3.0, if on { SEL } else { CARD }, Stroke::new(2.0_f32, if on { ACC } else { CARD }), StrokeKind::Inside);
             if let Some(t) = self.thumbs.get(&page) {
                 let size = t.size_vec2() / ui.ctx().pixels_per_point();
                 let at = Rect::from_center_size(rect.center_top() + vec2(0.0, 80.0), size);
@@ -687,7 +687,7 @@ impl eframe::App for App {
 }
 
 fn card(ui: &mut egui::Ui, f: impl FnOnce(&mut egui::Ui)) {
-    egui::Frame::new().fill(CARD).stroke(Stroke::new(1.0, LINE)).corner_radius(4.0).inner_margin(4.0).show(ui, |ui| {
+    egui::Frame::new().fill(CARD).stroke(Stroke::new(1.0_f32, LINE)).corner_radius(4.0).inner_margin(4.0).show(ui, |ui| {
         ui.set_min_size(ui.available_size());
         f(ui);
     });

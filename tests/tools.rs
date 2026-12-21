@@ -3,12 +3,33 @@ use image::{DynamicImage, Luma, Rgb, RgbImage, Rgba, RgbaImage};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
+use std::sync::mpsc::{channel, Sender};
+use std::sync::{Mutex, OnceLock};
 use toolbox::engine::Engine;
 use toolbox::{images, pdf};
 
-// PDFium 不支持多线程，测试排队执行
-static LOCK: Mutex<()> = Mutex::new(());
+type Task = Box<dyn FnOnce(&Engine) + Send>;
+
+/// PDFium 每个进程只能加载一次，也不支持多线程。和正式程序一样，都交给同一个线程做。
+fn on_engine(f: impl FnOnce(&Engine) + Send + 'static) {
+    static QUEUE: OnceLock<Mutex<Sender<Task>>> = OnceLock::new();
+    let queue = QUEUE.get_or_init(|| {
+        let (tx, rx) = channel::<Task>();
+        std::thread::spawn(move || {
+            let eng = Engine::new().unwrap();
+            rx.into_iter().for_each(|t| t(&eng));
+        });
+        Mutex::new(tx)
+    });
+    let (tx, rx) = channel();
+    let task: Task = Box::new(move |e| drop(tx.send(catch_unwind(AssertUnwindSafe(|| f(e))))));
+    queue.lock().unwrap().send(task).unwrap();
+    if let Err(e) = rx.recv().expect("PDFium 线程没有启动") {
+        resume_unwind(e);
+    }
+}
+
 const ALL: &str = "RGBYM";
 
 struct Dir(PathBuf);
@@ -18,8 +39,11 @@ impl Drop for Dir {
     }
 }
 
-fn run(name: &str, f: impl FnOnce(&Engine, &Path)) {
-    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+fn run(name: &'static str, f: impl FnOnce(&Engine, &Path) + Send + 'static) {
+    on_engine(move |e| in_dir(name, |d| f(e, d)));
+}
+
+fn in_dir(name: &str, f: impl FnOnce(&Path)) {
     let d = Dir(std::env::temp_dir().join(format!("工具箱 测试_{name}_{}", std::process::id())));
     fs::create_dir_all(&d.0).unwrap();
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
@@ -30,7 +54,7 @@ fn run(name: &str, f: impl FnOnce(&Engine, &Path)) {
         fs::copy(&p, &to).unwrap();
         before.push((fs::read(&to).unwrap(), to));
     }
-    f(&Engine::new().unwrap(), &d.0);
+    f(&d.0);
     for (data, p) in before {
         assert!(fs::read(&p).unwrap() == data, "原文件被改动：{}", p.display());
     }

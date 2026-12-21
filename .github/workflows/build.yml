@@ -35,8 +35,8 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: ${{ matrix.task }}-${{ hashFiles('Cargo.toml') }}-${{ github.sha }}
-          restore-keys: ${{ matrix.task }}-${{ hashFiles('Cargo.toml') }}-
+          key: ${{ matrix.task }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: ${{ matrix.task }}-${{ hashFiles('Cargo.lock') }}-
       - run: rustup update stable --no-self-update && rustc --version
       - name: Test
         if: matrix.task == 'test'
